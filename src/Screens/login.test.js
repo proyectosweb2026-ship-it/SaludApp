@@ -21,4 +21,4 @@ const testLoginValidation = (email, password) => {
 // Ejecución de casos de prueba
 testLoginValidation("", "");                // Debe fallar
 testLoginValidation("usuario", "123");      // Debe fallar
-testLoginValidation("maria@test.com", "123456"); // Debe pasar validación local
+testLoginValidation("yuri@test.com", "123456"); // Debe Aceptar la prueba
