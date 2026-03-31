@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { 
   View, Text, StyleSheet, ScrollView, TouchableOpacity, 
-  TextInput, Alert, KeyboardAvoidingView, Platform 
+  TextInput, KeyboardAvoidingView, Platform // 1. SE ELIMINÓ 'Alert' (Unused import)
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { API_URL } from '../../backend/api';
 import CustomAlert from './components/CustomAlert';
+import PropTypes from 'prop-types'; // 2. IMPORTAR PROP-TYPES
 
 export default function FichaMedicaScreen({ userId, onComplete }) {
   const [ficha, setFicha] = useState({
@@ -18,7 +19,6 @@ export default function FichaMedicaScreen({ userId, onComplete }) {
     eps: ''
   });
 
- 
   const [alertConfig, setAlertConfig] = useState({
     visible: false,
     title: '',
@@ -27,7 +27,6 @@ export default function FichaMedicaScreen({ userId, onComplete }) {
   });
 
   const enviarFicha = async () => {
-    // Validación básica antes de enviar
     if (!ficha.eps || !ficha.contacto_emergencia || !ficha.telefono_emergencia) {
       setAlertConfig({
         visible: true,
@@ -56,6 +55,8 @@ export default function FichaMedicaScreen({ userId, onComplete }) {
         });
       }
     } catch (error) {
+      // 3. MANEJO DE EXCEPCIÓN (SonarQube)
+      console.error("Error al enviar ficha médica:", error); 
       setAlertConfig({
         visible: true,
         title: "Error",
@@ -66,9 +67,10 @@ export default function FichaMedicaScreen({ userId, onComplete }) {
   };
 
   const handleCloseAlert = () => {
+    const isSuccess = alertConfig.type === 'success';
     setAlertConfig({ ...alertConfig, visible: false });
   
-    if (alertConfig.type === 'success') {
+    if (isSuccess) {
       onComplete();
     }
   };
@@ -79,7 +81,6 @@ export default function FichaMedicaScreen({ userId, onComplete }) {
       style={{ flex: 1 }}
     >
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-        {/* Componente de Alerta */}
         <CustomAlert 
           visible={alertConfig.visible}
           title={alertConfig.title}
@@ -106,7 +107,7 @@ export default function FichaMedicaScreen({ userId, onComplete }) {
           </View>
 
           <InputFicha label="EPS / Prepagada" icon="hospital-building" value={ficha.eps} onChangeText={(t) => setFicha({...ficha, eps: t})} />
-          <InputFicha label="Alergias" icon="alert-circle-outline" placeholder="Ej: Penicilina, polen..." value={ficha.alergias} onChangeText={(t) => setFicha({...ficha, allergies: t})} multiline />
+          <InputFicha label="Alergias" icon="alert-circle-outline" placeholder="Ej: Penicilina, polen..." value={ficha.alergias} onChangeText={(t) => setFicha({...ficha, alergias: t})} multiline />
           <InputFicha label="Enfermedades Crónicas" icon="clipboard-pulse" placeholder="Ej: Diabetes, Asma..." value={ficha.enfermedades_cronicas} onChangeText={(t) => setFicha({...ficha, enfermedades_cronicas: t})} />
           <InputFicha label="Contacto Emergencia" icon="account-alert" value={ficha.contacto_emergencia} onChangeText={(t) => setFicha({...ficha, contacto_emergencia: t})} />
           <InputFicha label="Teléfono Emergencia" icon="phone-alert" keyboardType="phone-pad" value={ficha.telefono_emergencia} onChangeText={(t) => setFicha({...ficha, telefono_emergencia: t})} />
@@ -120,6 +121,11 @@ export default function FichaMedicaScreen({ userId, onComplete }) {
   );
 }
 
+// 4. VALIDACIÓN DE PROPS PARA EL COMPONENTE PRINCIPAL
+FichaMedicaScreen.propTypes = {
+  userId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+  onComplete: PropTypes.func.isRequired,
+};
 
 const InputFicha = ({ label, icon, ...props }) => (
   <View style={styles.inputGroup}>
@@ -130,6 +136,12 @@ const InputFicha = ({ label, icon, ...props }) => (
     </View>
   </View>
 );
+
+// 5. VALIDACIÓN DE PROPS PARA EL SUB-COMPONENTE
+InputFicha.propTypes = {
+  label: PropTypes.string.isRequired,
+  icon: PropTypes.string.isRequired,
+};
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f8f9fb', padding: 20 },

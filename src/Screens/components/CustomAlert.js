@@ -1,16 +1,29 @@
 import React from 'react';
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import PropTypes from 'prop-types';
 
 export default function CustomAlert({ visible, title, message, type = 'success', onClose, onConfirm }) {
   const isConfirm = type === 'confirm';
-  const iconName = type === 'success' ? 'check-circle' : (type === 'error' ? 'close-circle' : 'alert-circle');
-  const iconColor = type === 'success' ? '#4CAF50' : (type === 'error' ? '#FF5252' : '#FF9800');
+
+  // --- Solución SonarQube (S3358): Mapeo en lugar de ternarios anidados ---
+  const alertConfig = {
+    success: { icon: 'check-circle', color: '#4CAF50' },
+    error: { icon: 'close-circle', color: '#FF5252' },
+    confirm: { icon: 'alert-circle', color: '#FF9800' },
+    warning: { icon: 'alert-circle', color: '#FF9800' }, // Opcional por si usas 'warning'
+  };
+
+  // Seleccionamos la configuración basada en el tipo, con un fallback a 'success'
+  const config = alertConfig[type] || alertConfig.success;
+  const iconName = config.icon;
+  const iconColor = config.color;
 
   return (
     <Modal visible={visible} transparent animationType="fade">
       <View style={styles.overlay}>
         <View style={styles.alertBox}>
+          {/* El '20' al final del color añade un 12% de opacidad para el fondo del icono */}
           <View style={[styles.iconContainer, { backgroundColor: iconColor + '20' }]}>
             <MaterialCommunityIcons name={iconName} size={40} color={iconColor} />
           </View>
@@ -30,7 +43,7 @@ export default function CustomAlert({ visible, title, message, type = 'success',
             
             <TouchableOpacity 
               style={[styles.button, { backgroundColor: '#1A237E', flex: isConfirm ? 1 : 0 }]} 
-              onPress={onConfirm ? onConfirm : onClose}
+              onPress={onConfirm || onClose}
             >
               <Text style={styles.buttonText}>{isConfirm ? 'Sí, continuar' : 'Aceptar'}</Text>
             </TouchableOpacity>
@@ -40,6 +53,16 @@ export default function CustomAlert({ visible, title, message, type = 'success',
     </Modal>
   );
 }
+
+// --- Solución SonarQube (S6774): Validaciones de Props ---
+CustomAlert.propTypes = {
+  visible: PropTypes.bool.isRequired,
+  title: PropTypes.string.isRequired,
+  message: PropTypes.string.isRequired,
+  type: PropTypes.oneOf(['success', 'error', 'confirm', 'warning']),
+  onClose: PropTypes.func.isRequired,
+  onConfirm: PropTypes.func
+};
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' },

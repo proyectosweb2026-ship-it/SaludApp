@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, Platform, StatusBar } from 'react-native';
 // 1. IMPORTANTE: Importar el Provider
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider} from 'react-native-safe-area-context';
 
 // Importación de Pantallas Base
 import LoginScreen from './src/Screens/loginScreen';

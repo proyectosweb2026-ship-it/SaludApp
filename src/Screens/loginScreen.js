@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   Platform, Image, KeyboardAvoidingView, ScrollView, ActivityIndicator, Modal
@@ -7,7 +8,7 @@ import { FontAwesome, MaterialIcons, MaterialCommunityIcons } from '@expo/vector
 import { useFonts, Poppins_400Regular, Poppins_700Bold } from '@expo-google-fonts/poppins';
 import { API_URL } from '../../backend/api';
 
-export default function LoginScreen({ onGoToRegister, onLoginSuccess }) {
+function LoginScreen({ onGoToRegister, onLoginSuccess }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -38,6 +39,7 @@ export default function LoginScreen({ onGoToRegister, onLoginSuccess }) {
         setConexionColor('#F44336');
       }
     } catch (error) {
+      console.error('Error al probar conexión:', error);
       setConexionBD('Sin Conexión');
       setConexionColor('#F44336');
     }
@@ -67,6 +69,7 @@ export default function LoginScreen({ onGoToRegister, onLoginSuccess }) {
         setShowErrorModal(true);
       }
     } catch (error) {
+      console.error('Error during login:', error);
       setErrorMsg('No se pudo establecer comunicación con el servidor.');
       setShowErrorModal(true);
     } finally {
@@ -211,3 +214,10 @@ const styles = StyleSheet.create({
   alertButton: { backgroundColor: '#1A237E', width: '100%', paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
   alertButtonText: { color: '#FFF', fontFamily: 'Poppins_700Bold' }
 });
+
+LoginScreen.propTypes = {
+  onGoToRegister: PropTypes.func.isRequired,
+  onLoginSuccess: PropTypes.func.isRequired,
+};
+
+export default LoginScreen;

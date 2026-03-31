@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import {
     View, Text, StyleSheet, FlatList, ActivityIndicator,
     TextInput, Modal, Pressable, KeyboardAvoidingView,
@@ -46,6 +47,7 @@ export default function ListaUsuarios({ onBack }) {
                 setUsuariosFiltrados(data.usuarios);
             }
         } catch (error) {
+            console.error("Error fetching usuarios:", error);
             mostrarAlerta("Error", "No se pudieron cargar los usuarios.", "error");
         } finally {
             setLoading(false);
@@ -68,7 +70,7 @@ export default function ListaUsuarios({ onBack }) {
     };
 
     const verificarSiEstaActivo = (user) => {
-        if (!user || !user.estado) return true;
+        if (!user?.estado) return true;
         return user.estado.toString().toLowerCase().trim() === 'activo';
     };
 
@@ -106,6 +108,7 @@ export default function ListaUsuarios({ onBack }) {
                         );
                     }
                 } catch (error) {
+                    console.error("Error changing user status:", error);
                     mostrarAlerta("Error", "Error de red al cambiar estado.", "error");
                 } finally {
                     setUpdating(false);
@@ -139,6 +142,7 @@ export default function ListaUsuarios({ onBack }) {
                 );
             }
         } catch (error) {
+            console.error("Error saving user information:", error);
             mostrarAlerta("Error", "No se pudo guardar la información.", "error");
         } finally {
             setUpdating(false);
@@ -279,6 +283,10 @@ export default function ListaUsuarios({ onBack }) {
         </View>
     );
 }
+
+ListaUsuarios.propTypes = {
+    onBack: PropTypes.func.isRequired
+};
 
 const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: '#F1F5F9' },

@@ -6,13 +6,15 @@ import {
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { API_URL } from '../../backend/api';
 import CustomAlert from './components/CustomAlert';
+import PropTypes from 'prop-types'; // 1. Importar PropTypes
 
 let DateTimePicker;
 if (Platform.OS !== 'web') {
     try {
         DateTimePicker = require('@react-native-community/datetimepicker').default;
     } catch (e) {
-        console.log("DateTimePicker no disponible");
+        // Solución Sonar: Registrar el error aunque sea informativo
+        console.warn("DateTimePicker no disponible en este entorno", e);
     }
 }
 
@@ -43,12 +45,11 @@ export default function AgendarCitaScreen({ user, onBack }) {
 
     const obtenerMedicos = async () => {
         try {
-
             const res = await fetch(`${API_URL}/api/medicos`);
             const data = await res.json();
-
             setMedicos(data.medicos || data || []);
         } catch (e) {
+            console.error("Error al obtener médicos:", e); // Solución Sonar: Log del error
             setAlertConfig({
                 visible: true,
                 title: "Error",
@@ -65,7 +66,9 @@ export default function AgendarCitaScreen({ user, onBack }) {
             const res = await fetch(`${API_URL}/api/mis-horarios/${medico.id_medico}`);
             const data = await res.json();
             if (data.success) setHorariosMedico(data.horarios);
-        } catch (e) { console.log("Error horarios:", e); }
+        } catch (e) { 
+            console.error("Error al cargar horarios:", e); // Solución Sonar: Log del error
+        }
     };
 
     const validarHorarioReal = () => {
@@ -142,6 +145,7 @@ export default function AgendarCitaScreen({ user, onBack }) {
                 setAlertConfig({ visible: true, title: "Error", message: resJson.message || "No se pudo agendar.", type: "error" });
             }
         } catch (error) {
+            console.error("Fallo de red al agendar cita:", error); // Solución Sonar: Log del error
             setAlertConfig({ visible: true, title: "Error", message: "Fallo de conexión.", type: "error" });
         } finally { setEnviando(false); }
     };
@@ -249,6 +253,14 @@ export default function AgendarCitaScreen({ user, onBack }) {
         </View>
     );
 }
+
+// 2. Definición de PropTypes para eliminar errores de validación
+AgendarCitaScreen.propTypes = {
+    user: PropTypes.shape({
+        id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    }).isRequired,
+    onBack: PropTypes.func.isRequired,
+};
 
 const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: '#F8F9FB' },

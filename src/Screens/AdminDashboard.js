@@ -1,17 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
-  SafeAreaView, StatusBar, ActivityIndicator
+  StatusBar, ActivityIndicator
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { API_URL } from '../../backend/api';
-
+// 1. IMPORTAR PROP-TYPES
+import PropTypes from 'prop-types';
 
 export default function AdminDashboard({ user, onLogout, onNavigate }) {
   const [stats, setStats] = useState({ totalMedicos: 0, totalCitasHoy: 0 });
   const [loading, setLoading] = useState(true);
 
- 
   useEffect(() => {
     fetchStats();
   }, []);
@@ -38,7 +39,6 @@ export default function AdminDashboard({ user, onLogout, onNavigate }) {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
 
-      {/* HEADER CON BOTÓN ROJO DE CERRAR SESIÓN */}
       <View style={styles.header}>
         <View>
           <Text style={styles.label}>PANEL ADMINISTRATIVO</Text>
@@ -50,8 +50,6 @@ export default function AdminDashboard({ user, onLogout, onNavigate }) {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-
-
         <View style={styles.mainStatusCard}>
           <View>
             <Text style={styles.statusTitle}>Personal Médico</Text>
@@ -67,7 +65,6 @@ export default function AdminDashboard({ user, onLogout, onNavigate }) {
           </View>
         </View>
 
-        {/* INDICADOR DE CITAS DE HOY Y BOTÓN RECARGAR */}
         <View style={styles.miniStatsRow}>
           <View style={styles.miniCard}>
             <Text style={styles.miniLabel}>Citas Programadas para Hoy</Text>
@@ -80,7 +77,6 @@ export default function AdminDashboard({ user, onLogout, onNavigate }) {
 
         <Text style={styles.sectionTitle}>Gestión de Plataforma</Text>
 
-        {/* GRILLA DE ACCIONES PROFESIONAL */}
         <View style={styles.menuGrid}>
           <AdminButton
             title="Personal Médico" 
@@ -106,7 +102,16 @@ export default function AdminDashboard({ user, onLogout, onNavigate }) {
   );
 }
 
-// Sub-componente para los botones de acción
+// 2. VALIDACIÓN PARA EL COMPONENTE PRINCIPAL
+AdminDashboard.propTypes = {
+  user: PropTypes.shape({
+    nombre: PropTypes.string.isRequired,
+    apellido: PropTypes.string.isRequired,
+  }).isRequired,
+  onLogout: PropTypes.func.isRequired,
+  onNavigate: PropTypes.func.isRequired,
+};
+
 const AdminButton = ({ title, subtitle, icon, onPress }) => (
   <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
     <View style={styles.iconContainer}>
@@ -119,6 +124,14 @@ const AdminButton = ({ title, subtitle, icon, onPress }) => (
     <MaterialCommunityIcons name="chevron-right" size={20} color="#CBD5E1" />
   </TouchableOpacity>
 );
+
+// 3. VALIDACIÓN PARA EL SUB-COMPONENTE
+AdminButton.propTypes = {
+  title: PropTypes.string.isRequired,
+  subtitle: PropTypes.string.isRequired,
+  icon: PropTypes.string.isRequired,
+  onPress: PropTypes.func.isRequired,
+};
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F8FAFC' },
@@ -159,13 +172,11 @@ const styles = StyleSheet.create({
   statusNumber: { color: '#FFF', fontSize: 42, fontWeight: '800', marginVertical: 2 },
   statusFooter: { color: 'rgba(255,255,255,0.6)', fontSize: 12 },
   iconCircleWhite: { width: 60, height: 60, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.15)', justifyContent: 'center', alignItems: 'center' },
-
   miniStatsRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 30, justifyContent: 'space-between' },
   miniCard: { backgroundColor: '#FFF', padding: 18, borderRadius: 20, borderWidth: 1, borderColor: '#F1F5F9', flex: 1, marginRight: 10 },
   miniLabel: { fontSize: 12, color: '#64748B', fontWeight: '600' },
   miniValue: { fontSize: 22, fontWeight: '800', color: '#1A237E', marginTop: 4 },
   refreshBtn: { backgroundColor: '#EEF2FF', width: 55, height: 55, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
-
   sectionTitle: { fontSize: 13, fontWeight: '700', color: '#64748B', marginBottom: 15, textTransform: 'uppercase' },
   menuGrid: { gap: 12, marginBottom: 30 },
   card: { backgroundColor: '#FFF', flexDirection: 'row', alignItems: 'center', padding: 18, borderRadius: 20, borderWidth: 1, borderColor: '#F1F5F9' },

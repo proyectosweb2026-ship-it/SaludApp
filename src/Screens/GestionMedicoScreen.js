@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import { 
   View, Text, StyleSheet, FlatList, TouchableOpacity, 
   ActivityIndicator, TextInput, ScrollView, KeyboardAvoidingView, 
-  Platform, StatusBar, SafeAreaView 
+  Platform, StatusBar 
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { API_URL } from '../../backend/api';
 import CustomAlert from './components/CustomAlert';
 
-export default function GestionMedicos({ onBack }) {
+function GestionMedicos({ onBack }) {
   const [medicos, setMedicos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -88,6 +90,7 @@ export default function GestionMedicos({ onBack }) {
         mostrarAlerta("Error", data.error || "No se pudo procesar", "error");
       }
     } catch (e) {
+      console.error("Error al guardar médico:", e);
       mostrarAlerta("Error", "Error de conexión con el servidor", "error");
     }
   };
@@ -105,6 +108,7 @@ export default function GestionMedicos({ onBack }) {
           });
         }
       } catch (e) {
+        console.error("Error al eliminar médico:", e);
         mostrarAlerta("Error", "No se pudo eliminar", "error");
       }
     };
@@ -293,3 +297,9 @@ const styles = StyleSheet.create({
   },
   btnSaveText: { color: '#FFF', fontWeight: 'bold', fontSize: 16 }
 });
+
+GestionMedicos.propTypes = {
+  onBack: PropTypes.func.isRequired,
+};
+
+export default GestionMedicos;

@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity,
-  ScrollView, ActivityIndicator, SafeAreaView, Platform,
+  ScrollView, ActivityIndicator, Platform,
   KeyboardAvoidingView, StatusBar
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { API_URL } from '../../backend/api';
 import CustomAlert from './components/CustomAlert';
 
-export default function PerfilMedicoScreen({ user, onBack }) {
+function PerfilMedicoScreen({ user, onBack }) {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
 
@@ -41,7 +43,7 @@ export default function PerfilMedicoScreen({ user, onBack }) {
         setCosto(m.costo_consulta?.toString() || '');
       }
     } catch (error) {
-      console.log("Error cargando datos previos");
+      console.error("Error cargando datos previos:", error);
     } finally {
       setFetching(false);
     }
@@ -85,6 +87,7 @@ export default function PerfilMedicoScreen({ user, onBack }) {
         });
       }
     } catch (error) {
+      console.error("Error al guardar perfil:", error);
       setAlertConfig({
         visible: true,
         title: "Error de conexión",
@@ -196,6 +199,15 @@ export default function PerfilMedicoScreen({ user, onBack }) {
     </SafeAreaView>
   );
 }
+
+PerfilMedicoScreen.propTypes = {
+  user: PropTypes.shape({
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+  }).isRequired,
+  onBack: PropTypes.func.isRequired,
+};
+
+export default PerfilMedicoScreen;
 
 const styles = StyleSheet.create({
   container: {

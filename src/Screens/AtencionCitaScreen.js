@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity,
-  ScrollView, SafeAreaView, ActivityIndicator, Platform,
+  ScrollView, ActivityIndicator, Platform,
   KeyboardAvoidingView, StatusBar
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFonts, Poppins_400Regular, Poppins_600SemiBold, Poppins_700Bold } from '@expo-google-fonts/poppins';
 import { API_URL } from '../../backend/api';
@@ -291,3 +293,15 @@ const styles = StyleSheet.create({
   },
   btnText: { color: '#fff', fontWeight: 'bold', fontSize: 16 }
 });
+
+AtencionCitaScreen.propTypes = {
+  cita: PropTypes.shape({
+    id_cita: PropTypes.number.isRequired,
+    id_paciente: PropTypes.number.isRequired,
+    id_medico: PropTypes.number.isRequired,
+    nombre_paciente: PropTypes.string.isRequired,
+    apellido_paciente: PropTypes.string.isRequired,
+    motivo_consulta: PropTypes.string.isRequired
+  }).isRequired,
+  onBack: PropTypes.func.isRequired
+};

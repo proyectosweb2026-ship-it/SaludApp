@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import PropTypes from 'prop-types';
 import { 
-  View, Text, StyleSheet, TouchableOpacity, SafeAreaView, 
-  ActivityIndicator, Alert, ScrollView, RefreshControl, Modal 
+  View, Text, StyleSheet, TouchableOpacity, 
+  ActivityIndicator, ScrollView, RefreshControl, Modal 
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { API_URL } from '../../backend/api';
 
@@ -172,6 +174,14 @@ export default function HomeScreen({ user, onLogout }) {
   );
 }
 
+HomeScreen.propTypes = {
+  user: PropTypes.shape({
+    id: PropTypes.number.isRequired,
+    nombre: PropTypes.string.isRequired,
+  }).isRequired,
+  onLogout: PropTypes.func.isRequired,
+};
+
 // AUXILIARES
 const ActionCard = ({ title, icon, color, iconColor, onPress, disabled }) => (
   <TouchableOpacity style={[styles.card, { backgroundColor: color, opacity: disabled ? 0.6 : 1 }]} onPress={onPress} disabled={disabled}>
@@ -179,6 +189,15 @@ const ActionCard = ({ title, icon, color, iconColor, onPress, disabled }) => (
     <Text style={[styles.cardTitle, { color: iconColor }]}>{title}</Text>
   </TouchableOpacity>
 );
+
+ActionCard.propTypes = {
+  title: PropTypes.string.isRequired,
+  icon: PropTypes.string.isRequired,
+  color: PropTypes.string.isRequired,
+  iconColor: PropTypes.string.isRequired,
+  onPress: PropTypes.func.isRequired,
+  disabled: PropTypes.bool,
+};
 
 const DetailItem = ({ icon, label, value }) => (
   <View style={styles.detailRow}>
@@ -189,6 +208,12 @@ const DetailItem = ({ icon, label, value }) => (
     </View>
   </View>
 );
+
+DetailItem.propTypes = {
+  icon: PropTypes.string.isRequired,
+  label: PropTypes.string.isRequired,
+  value: PropTypes.string.isRequired,
+};
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f8f9fb' },

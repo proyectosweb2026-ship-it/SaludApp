@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import {
   View, Text, StyleSheet, TouchableOpacity,
   ScrollView, ActivityIndicator, RefreshControl
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { API_URL } from '../../backend/api';
 
 
@@ -155,7 +156,7 @@ export default function HomeMedicoScreen({ user, onLogout }) {
             >
               <View style={styles.horaBadge}>
                 <Text style={styles.horaText}>{item.hora_cita.substring(0, 5)}</Text>
-                <Text style={styles.amPmText}>{parseInt(item.hora_cita.substring(0, 2)) >= 12 ? 'PM' : 'AM'}</Text>
+                <Text style={styles.amPmText}>{Number.parseInt(item.hora_cita.substring(0, 2)) >= 12 ? 'PM' : 'AM'}</Text>
               </View>
 
               <View style={styles.citaInfo}>
@@ -181,6 +182,15 @@ export default function HomeMedicoScreen({ user, onLogout }) {
     </View>
   );
 }
+
+HomeMedicoScreen.propTypes = {
+  user: PropTypes.shape({
+    id: PropTypes.number.isRequired,
+    nombre: PropTypes.string.isRequired,
+    apellido: PropTypes.string.isRequired,
+  }).isRequired,
+  onLogout: PropTypes.func.isRequired,
+};
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F8F9FF' },

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import PropTypes from 'prop-types';
 import { API_URL } from '../../backend/api';
 
 export default function FormularioConsultorio({ onBack, consultorioExistente }) {
@@ -43,7 +44,8 @@ export default function FormularioConsultorio({ onBack, consultorioExistente }) 
             } else {
                 Alert.alert("Error", data.message);
             }
-        } catch (e) {
+        } catch (error) {
+            console.error('Error al guardar consultorio:', error);
             Alert.alert("Error", "Fallo de conexión");
         } finally { setLoading(false); }
     };
@@ -82,6 +84,20 @@ export default function FormularioConsultorio({ onBack, consultorioExistente }) 
         </ScrollView>
     );
 }
+
+FormularioConsultorio.propTypes = {
+    onBack: PropTypes.func.isRequired,
+    consultorioExistente: PropTypes.shape({
+        id_consultorio: PropTypes.number,
+        numero_consultorio: PropTypes.string,
+        nombre: PropTypes.string,
+        ubicacion: PropTypes.string,
+        piso: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+        capacidad: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+        estado: PropTypes.string,
+        equipamiento: PropTypes.string
+    })
+};
 
 const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: '#FFF' },

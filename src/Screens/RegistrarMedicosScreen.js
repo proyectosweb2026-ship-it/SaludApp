@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { 
     View, Text, StyleSheet, TextInput, ScrollView, 
-    TouchableOpacity, Alert, ActivityIndicator, SafeAreaView 
+    TouchableOpacity, Alert, ActivityIndicator
 } from 'react-native';
+import PropTypes from 'prop-types';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker'; 
 
@@ -49,6 +51,7 @@ export default function RegistrarMedico({ onBack, medicoExistente }) {
                 Alert.alert("Error", data.message || "No se pudo procesar la solicitud");
             }
         } catch (error) {
+            console.error('RegistrarMedico handleAction error:', error);
             Alert.alert("Error", "Error de conexión con el servidor");
         } finally { setLoading(false); }
     };
@@ -130,6 +133,25 @@ export default function RegistrarMedico({ onBack, medicoExistente }) {
         </SafeAreaView>
     );
 }
+
+RegistrarMedico.propTypes = {
+    onBack: PropTypes.func.isRequired,
+    medicoExistente: PropTypes.oneOfType([
+        PropTypes.shape({
+            id_usuario: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+            nombre: PropTypes.string,
+            apellido: PropTypes.string,
+            documento: PropTypes.string,
+            tipo_documento: PropTypes.string,
+            email: PropTypes.string,
+            genero: PropTypes.string,
+            especialidad: PropTypes.string,
+            registro_medico: PropTypes.string,
+            telefono: PropTypes.string
+        }),
+        PropTypes.oneOf([null])
+    ])
+};
 
 const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: '#FFF' },

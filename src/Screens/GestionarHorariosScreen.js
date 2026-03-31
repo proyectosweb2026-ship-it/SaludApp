@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import { 
   View, Text, StyleSheet, TouchableOpacity, ScrollView, 
-  Alert, ActivityIndicator, SafeAreaView, Modal, FlatList 
+  Alert, ActivityIndicator, Modal, FlatList 
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { API_URL } from '../../backend/api';
 
@@ -65,15 +67,18 @@ export default function GestionHorariosScreen({ user, onBack }) {
         })
       });
       if ((await response.json()).success) cargarHorarios(idMedico);
-    } catch (e) { Alert.alert("Error", "Error de conexión"); }
+    } catch (e) { 
+      console.error(e);
+      Alert.alert("Error", "Error de conexión"); 
+    }
     finally { setLoading(false); }
   };
 
   const eliminarHorario = (id) => {
     Alert.alert("Confirmar", "¿Eliminar este horario?", [
       { text: "No" },
-      { text: "Sí", style: 'destructive', onPress: async () => {
-        await fetch(`${API_URL}/api/eliminar-horario/${id}`, { method: 'DELETE' });
+      { text: "Sí", style: 'destructive', onPress: () => {
+        fetch(`${API_URL}/api/eliminar-horario/${id}`, { method: 'DELETE' });
         cargarHorarios(idMedico);
       }}
     ]);
@@ -213,3 +218,10 @@ const styles = StyleSheet.create({
   closeBtnText: { color: '#1A237E', fontWeight: '700' },
   loader: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.8)', justifyContent: 'center', alignItems: 'center' }
 });
+
+GestionHorariosScreen.propTypes = {
+  user: PropTypes.shape({
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+  }).isRequired,
+  onBack: PropTypes.func.isRequired,
+};

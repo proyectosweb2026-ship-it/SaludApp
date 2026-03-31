@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { 
   View, Text, StyleSheet, TouchableOpacity, ScrollView, 
-  ActivityIndicator, RefreshControl, Alert, Modal, Dimensions
+  RefreshControl, Alert, Modal, Dimensions
 } from 'react-native';
+import PropTypes from 'prop-types';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -12,20 +13,18 @@ const { width } = Dimensions.get('window');
 
 export default function HistoriaClinicaScreen({ user, onBack }) {
   const [historia, setHistoria] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
 
   const cargarHistoria = async () => {
     try {
-      setLoading(true);
       const response = await fetch(`${API_URL}/api/historia-clinica/${user.id}`);
       const data = await response.json();
       if (data.success) setHistoria(data.historia || []);
     } catch (error) {
+      console.error("Error loading historia clínica:", error);
       Alert.alert("Error", "No se pudo conectar con el servidor.");
     } finally {
-      setLoading(false);
       setRefreshing(false);
     }
   };
@@ -217,6 +216,7 @@ const generarPDFProfesional = async (item) => {
       });
       await Sharing.shareAsync(uri, { UTI: '.pdf', mimeType: 'application/pdf' });
     } catch (error) {
+      console.error("Error generating PDF:", error);
       Alert.alert("Error", "No se pudo generar el documento.");
     }
   };
@@ -316,6 +316,15 @@ const generarPDFProfesional = async (item) => {
     </View>
   );
 }
+
+HistoriaClinicaScreen.propTypes = {
+  user: PropTypes.shape({
+    id: PropTypes.string.isRequired,
+    nombre: PropTypes.string.isRequired,
+    apellido: PropTypes.string.isRequired,
+  }).isRequired,
+  onBack: PropTypes.func.isRequired,
+};
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F1F5F9' },
